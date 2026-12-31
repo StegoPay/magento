@@ -25,8 +25,9 @@ Then **Stores > Configuration > Sales > Payment Methods > Cryptocurrency (StegoP
 2. Set **Enabled** and **Test mode** to Yes and save. Place a test order, check it turns *Processing* with an invoice,
    then add your live keys and set **Test mode** to No.
 
-Customers see the payment method as **Cryptocurrency** (change it with *Title*). Nothing they see at your store names
-StegoPay; the page they pay on is StegoPay's hosted checkout.
+Customers see the payment method as **Cryptocurrency** (change it with *Title*), with a small, muted "Powered by
+StegoPay" line under it that links to stegopay.com. The line is on by default; set *Powered by* to No to hide it. The
+page they pay on is StegoPay's hosted checkout.
 
 ## Settings
 | Setting | Default | |
@@ -34,9 +35,10 @@ StegoPay; the page they pay on is StegoPay's hosted checkout.
 | Test / live API key and webhook signing secret | | stored encrypted, like Magento's own payment keys |
 | Test mode | Yes | which keys start payments; webhooks are checked against both secrets |
 | Accept late payments | Yes | paid in full after the 30-minute price quote ran out: invoiced; No: put on hold |
+| Powered by | Yes | the small "Powered by StegoPay" line under the payment method at checkout |
 | Applicable countries, min/max order total, sort order | | as for other payment methods |
 
-The keys, test mode and late payments are global (default scope); title and enabled can differ per website or store view.
+The keys, test mode and late payments are global (default scope); title, enabled and *Powered by* can differ per website or store view.
 
 ## What happens when
 Placing the order sends the customer to the checkout. The order waits in **Pending Payment**; no order email is sent
@@ -48,8 +50,8 @@ reached, the amount is under USD 0.50), the order is cancelled and the cart rest
 | payment seen, confirming | comment (not shown to the customer) |
 | paid | invoice created and paid, capture transaction id = the payment id, **Processing**; order and invoice emails sent |
 | paid after the 30-minute price quote | as paid, or on hold if *Accept late payments* is No |
+| paid for an order already paid (two checkouts, even for another total) | comment to refund the extra one; status unchanged |
 | paid, but the order total changed since | on hold, with the difference |
-| paid for an order already paid (two checkouts) | comment to refund the extra one; status unchanged |
 | paid for an order that was cancelled | comment and a log line: refund it, or create a new order for the customer |
 | ended short | on hold: ask for the rest or refund |
 | expired, nothing paid | comment |

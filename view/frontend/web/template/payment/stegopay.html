@@ -5,6 +5,9 @@
                class="radio"
                data-bind="attr: {'id': getCode()}, value: getCode(), checked: isChecked, click: selectPaymentMethod, visible: isRadioButtonVisible()"/>
         <label data-bind="attr: {'for': getCode()}" class="label"><span data-bind="text: getTitle()"></span></label>
+        <!-- ko if: isPoweredBy() -->
+        <span class="crypto-powered-by" style="display:block;margin:4px 0 0;font-size:12px;line-height:1.4;opacity:.7">Powered by <a href="https://stegopay.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">StegoPay</a></span>
+        <!-- /ko -->
     </div>
     <div class="payment-method-content">
         <!-- ko foreach: getRegion('messages') -->

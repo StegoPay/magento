@@ -12,6 +12,7 @@
                 <test_api_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
                 <test_webhook_secret backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
                 <accept_late>1</accept_late>
+                <powered_by>1</powered_by>
                 <api_base/>
                 <!-- placed orders wait in Pending Payment; no order email until paid -->
                 <payment_action>authorize</payment_action>

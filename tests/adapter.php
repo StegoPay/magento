@@ -339,3 +339,35 @@ t('mg end to end through Logic: EUR order priced in USD with the order number, p
     eq([count($o->d['invoices']), $o->getState()], [1, 'processing']);
     eq((bool) preg_match('/paid twice/', end($o->history)[0]), true);
 });
+
+// ------------------------------------------------------------------ the powered-by line at checkout
+if (!interface_exists('Magento\Checkout\Model\ConfigProviderInterface')) {
+    eval('namespace Magento\Checkout\Model; interface ConfigProviderInterface { public function getConfig(); }');
+}
+if (!interface_exists('Magento\Framework\App\Config\ScopeConfigInterface')) {
+    eval('namespace Magento\Framework\App\Config; interface ScopeConfigInterface { public function getValue($path, $scopeType = "default", $scopeCode = null); public function isSetFlag($path, $scopeType = "default", $scopeCode = null); }');
+}
+require_once __DIR__ . '/../Model/ConfigProvider.php';
+t('mg checkout config: the powered-by line is on by default (config.xml), off when set to No, per store view', function () {
+    $x = simplexml_load_file(__DIR__ . '/../etc/config.xml');
+    eq((string) $x->default->payment->stegopay->powered_by, '1');
+    $f = simplexml_load_file(__DIR__ . '/../etc/adminhtml/system.xml')->xpath('//field[@id="powered_by"]');
+    eq([count($f), (string) $f[0]->source_model, (string) $f[0]['showInStore']], [1, 'Magento\Config\Model\Config\Source\Yesno', '1']);
+    $scope = new class implements Magento\Framework\App\Config\ScopeConfigInterface {
+        public $v = null; public $asked = [];
+        public function getValue($path, $scopeType = 'default', $scopeCode = null) { $this->asked[] = [$path, $scopeType]; return $this->v; }
+        public function isSetFlag($path, $scopeType = 'default', $scopeCode = null) { return (bool) $this->v; }
+    };
+    $p = new StegoPay\Cryptocurrency\Model\ConfigProvider($scope);
+    foreach ([[null, true], ['1', true], ['0', false]] as [$v, $on]) {
+        $scope->v = $v;
+        eq($p->getConfig(), ['payment' => ['stegopay' => ['poweredBy' => $on]]], var_export($v, true));
+    }
+    eq($scope->asked[0], ['payment/stegopay/powered_by', 'store']);
+    $di = simplexml_load_file(__DIR__ . '/../etc/frontend/di.xml');
+    eq((string) $di->xpath('//type[@name="Magento\Checkout\Model\CompositeConfigProvider"]//item')[0], 'StegoPay\Cryptocurrency\Model\ConfigProvider');
+    $tpl = file_get_contents(__DIR__ . '/../view/frontend/web/template/payment/stegopay.html');
+    eq(substr_count($tpl, '<!-- ko if: isPoweredBy() -->'), 1);
+    eq(strpos($tpl, 'Powered by <a href="https://stegopay.com" target="_blank" rel="noopener"') !== false, true);
+    eq(strpos(file_get_contents(__DIR__ . '/../view/frontend/web/js/view/payment/method-renderer/stegopay.js'), 'checkoutConfig.payment.stegopay') !== false, true);
+});
