@@ -63,9 +63,13 @@ an order on this hold is still applied.
 Each payment is applied once, however often its webhook repeats. Problems are written to `var/log/stegopay.log`.
 
 **Pending Payment lifetime.** Magento's cron cancels unpaid Pending Payment orders after *Stores > Configuration >
-Sales > Sales > Orders Cron Settings > Pending Payment Order Lifetime* (8 hours by default). A checkout link lasts 24
-hours, so a payment can arrive for an order the cron already cancelled; that case is commented and logged (see the
-table). Set the lifetime to 1440 minutes or more if that matters to you.
+Sales > Sales > Orders Cron Settings > Pending Payment Order Lifetime* (8 hours by default), but a checkout link lasts
+24 hours. So the module sets that lifetime to 1440 minutes (24 hours) when it is installed, or on the
+`bin/magento setup:upgrade` that brings version 0.3.0. It only raises it: a lifetime of 1440 or more is left as it is.
+It is written at the default scope, and a lower value set for a website or store view is raised too. This happens
+once, so you can change the setting afterwards and the module won't touch it again. It applies to all Pending Payment
+orders, not only crypto ones. If you set it lower, a payment can arrive for an order the cron already cancelled; that
+case is commented and logged (see the table).
 
 ## Currencies
 Payments are priced in US dollars. The order's own currency (what the customer saw) is converted with the European
@@ -86,7 +90,8 @@ php tests/run.php        # no Magento needed
 ```
 The shared logic against a fake store and API (24 tests, the same as the other StegoPay plugins), and the Magento
 adapter against stand-ins for Magento's order repository, orders, payments, DB connection (in-memory SQLite built from
-`etc/db_schema.xml`), cache and logger (12 tests). `tests/e2e/send_webhook.php` posts a signed webhook to a local store
+`etc/db_schema.xml`), cache and logger, and the setup patch that raises the Pending Payment lifetime against Magento's
+`core_config_data` table in SQLite. `tests/e2e/send_webhook.php` posts a signed webhook to a local store
 the way StegoPay does.
 
 ## License

@@ -12,7 +12,7 @@ namespace StegoPay\Cryptocurrency\Core;
 
 final class Logic
 {
-    const VERSION = '0.2.0';
+    const VERSION = '0.3.0';
     const AGENT = 'stegopay-magento';
     const LOCAL_HTTP_ENV = 'STEGOPAY_MAGENTO_ALLOW_LOCAL_HTTP';
     const DEFAULT_API = 'https://api.stegopay.com';

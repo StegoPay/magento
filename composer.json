@@ -3,7 +3,7 @@
     "description": "Cryptocurrency payments for Magento Open Source 2.4: hosted checkout, paid straight to the merchant's own wallets",
     "type": "magento2-module",
     "license": "OSL-3.0",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "require": {
         "php": "~8.3.0||~8.4.0||~8.5.0",
         "ext-bcmath": "*",

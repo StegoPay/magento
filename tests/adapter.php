@@ -75,6 +75,21 @@ final class MgDb
         $st->execute($bind);
         return $st->rowCount();
     }
+    public function fetchAll($sql, $bind = [])
+    {
+        $st = $this->pdo->prepare($sql);
+        $st->execute(array_values((array) $bind));
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function update($table, array $bind, $where = '')
+    {
+        $sql = 'UPDATE `' . $table . '` SET ' . implode(', ', array_map(function ($k) { return "`$k` = ?"; }, array_keys($bind)));
+        $vals = array_values($bind); $n = 0;
+        foreach ((array) $where as $cond => $v) { $sql .= ($n++ ? ' AND ' : ' WHERE ') . $cond; $vals[] = $v; }
+        $st = $this->pdo->prepare($sql);
+        $st->execute($vals);
+        return $st->rowCount();
+    }
     public function count(string $t): int { return (int) $this->pdo->query("SELECT COUNT(*) FROM `$t`")->fetchColumn(); }
 }
 

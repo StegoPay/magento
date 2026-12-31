@@ -15,6 +15,7 @@ require __DIR__ . '/../Model/MagentoStore.php';
 
 require __DIR__ . '/core.php';
 require __DIR__ . '/adapter.php';
+require __DIR__ . '/setup.php';
 
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);
