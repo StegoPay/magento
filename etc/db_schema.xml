@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+  The module's two tables: the payments it started (to reuse an open checkout), and one row per payment already
+  applied (the primary key makes recording a payment happen once, however often its webhook repeats).
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="stegopay_payment" resource="sales" engine="innodb" comment="Crypto payments started for orders">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Row id"/>
+        <column xsi:type="varchar" name="payment_id" length="64" nullable="false" comment="Payment id"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order entity id"/>
+        <column xsi:type="varchar" name="amount_usd" length="32" nullable="false" comment="Price in US dollars"/>
+        <column xsi:type="varchar" name="amount" length="32" nullable="false" comment="Order total"/>
+        <column xsi:type="varchar" name="currency" length="3" nullable="false" comment="Order currency"/>
+        <column xsi:type="int" name="created_at" unsigned="true" nullable="false" comment="Unix time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="STEGOPAY_PAYMENT_PAYMENT_ID">
+            <column name="payment_id"/>
+        </constraint>
+        <index referenceId="STEGOPAY_PAYMENT_ORDER_ID" indexType="btree">
+            <column name="order_id"/>
+        </index>
+    </table>
+    <table name="stegopay_claim" resource="sales" engine="innodb" comment="Crypto payments already applied">
+        <column xsi:type="varchar" name="payment_id" length="64" nullable="false" comment="Payment id"/>
+        <column xsi:type="int" name="created_at" unsigned="true" nullable="false" comment="Unix time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="payment_id"/>
+        </constraint>
+    </table>
+</schema>

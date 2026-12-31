@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- the payment method: Magento's gateway adapter with one command, initialize (order waits in Pending Payment) -->
+    <virtualType name="StegoPayCryptocurrencyFacade" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="string">stegopay</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">Magento\Payment\Block\Info</argument>
+            <argument name="valueHandlerPool" xsi:type="object">StegoPayCryptocurrencyValueHandlerPool</argument>
+            <argument name="validatorPool" xsi:type="object">StegoPayCryptocurrencyValidatorPool</argument>
+            <argument name="commandPool" xsi:type="object">StegoPayCryptocurrencyCommandPool</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="StegoPayCryptocurrencyConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="string">stegopay</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="StegoPayCryptocurrencyConfigValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">StegoPayCryptocurrencyConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="StegoPayCryptocurrencyValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">StegoPayCryptocurrencyConfigValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="StegoPayCryptocurrencyCountryValidator" type="Magento\Payment\Gateway\Validator\CountryValidator">
+        <arguments>
+            <argument name="config" xsi:type="object">StegoPayCryptocurrencyConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="StegoPayCryptocurrencyValidatorPool" type="Magento\Payment\Gateway\Validator\ValidatorPool">
+        <arguments>
+            <argument name="validators" xsi:type="array">
+                <item name="country" xsi:type="string">StegoPayCryptocurrencyCountryValidator</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="StegoPayCryptocurrencyCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="initialize" xsi:type="string">StegoPay\Cryptocurrency\Gateway\InitializeCommand</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- problems go to var/log/stegopay.log -->
+    <virtualType name="StegoPayCryptocurrencyLogHandler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/stegopay.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="StegoPayCryptocurrencyLogger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">stegopay</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object">StegoPayCryptocurrencyLogHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="StegoPay\Cryptocurrency\Model\Runtime">
+        <arguments>
+            <argument name="logger" xsi:type="object">StegoPayCryptocurrencyLogger</argument>
+        </arguments>
+    </type>
+</config>
